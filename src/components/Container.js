@@ -921,6 +921,7 @@ export class Container extends Component {
                   showPopover={showPopover}
                   loadLexiconEntry={loadLexiconEntry}
                   targetLanguageFont={targetLanguageFont}
+                  gatewayLanguageCode={this.props.gatewayLanguageCode}
                 />
               ) : (
                 <MissingBibleError translate={translate}/>

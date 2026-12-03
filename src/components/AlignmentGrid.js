@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 // constants
-import { getLexiconData } from '../utils/lexiconHelpers';
+import { getLexiconDataForLanguage } from '../utils/lexiconHelpers';
 import { getFontClassName } from '../common/fontUtils';
 import * as types from './WordCard/Types';
 // components
@@ -31,6 +31,20 @@ const makeStyles = props => ({
  * Renders a grid of word/phrase alignments
  */
 class AlignmentGrid extends Component {
+  /**
+   * getLexiconData for the lexicon popups: the gateway language's lexicon first, then English.
+   * Kept per language so the cards don't get a new function on every render.
+   * @param {string} gatewayLanguageCode
+   * @returns {function(string, string): object}
+   */
+  getLexiconData(gatewayLanguageCode) {
+    if (!this._getLexiconData || this._lexiconLanguage !== gatewayLanguageCode) {
+      this._lexiconLanguage = gatewayLanguageCode;
+      this._getLexiconData = getLexiconDataForLanguage(gatewayLanguageCode);
+    }
+    return this._getLexiconData;
+  }
+
   render() {
     const {
       translate,
@@ -47,7 +61,9 @@ class AlignmentGrid extends Component {
       toolsSettings,
       loadLexiconEntry,
       targetLanguageFont,
+      gatewayLanguageCode,
     } = this.props;
+    const getLexiconData = this.getLexiconData(gatewayLanguageCode);
 
     if (!contextId) {
       return <div/>;
@@ -163,6 +179,7 @@ AlignmentGrid.propTypes = {
   showPopover: PropTypes.func.isRequired,
   loadLexiconEntry: PropTypes.func.isRequired,
   targetLanguageFont: PropTypes.string,
+  gatewayLanguageCode: PropTypes.string,
 };
 
 AlignmentGrid.defaultProps = {

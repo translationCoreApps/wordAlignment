@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ScripturePane } from 'tc-ui-toolkit';
@@ -7,7 +7,7 @@ import {
   getContextId,
   getSelections,
 } from '../state/selectors';
-import { getLexiconData } from '../utils/lexiconHelpers';
+import { getLexiconDataForLanguage } from '../utils/lexiconHelpers';
 
 const ScripturePaneContainer = (props) => {
   const {
@@ -18,6 +18,7 @@ const ScripturePaneContainer = (props) => {
       makeSureBiblesLoadedForTool,
       resourcesReducer: { bibles },
       settingsReducer: { toolsSettings },
+      gatewayLanguageCode,
     },
     contextId,
     translate,
@@ -28,6 +29,8 @@ const ScripturePaneContainer = (props) => {
     addObjectPropertyToManifest,
     autoOpenExpandedScripturePane,
   } = props;
+  // lexicon popups use the gateway language's lexicon, falling back to English for each entry
+  const getLexiconData = useMemo(() => getLexiconDataForLanguage(gatewayLanguageCode), [gatewayLanguageCode]);
 
   const currentPaneSettings = (toolsSettings && toolsSettings.ScripturePane)
     ? toolsSettings.ScripturePane.currentPaneSettings
@@ -83,6 +86,7 @@ ScripturePaneContainer.propTypes = {
     showPopover: PropTypes.func.isRequired,
     setToolSettings: PropTypes.func.isRequired,
     makeSureBiblesLoadedForTool: PropTypes.func.isRequired,
+    gatewayLanguageCode: PropTypes.string,
   }).isRequired,
   autoOpenExpandedScripturePane: PropTypes.number, // expanded SP is opened if this changes value
 };
