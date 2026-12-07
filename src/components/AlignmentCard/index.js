@@ -120,6 +120,7 @@ class DroppableAlignmentCard extends Component {
       isHebrew,
       showPopover,
       getLexiconData,
+      lexiconConfigs,
       loadLexiconEntry,
       fontSize,
       targetLanguageFontClassName,
@@ -147,6 +148,7 @@ class DroppableAlignmentCard extends Component {
         alignmentIndex={alignmentIndex}
         showPopover={showPopover}
         getLexiconData={getLexiconData}
+        lexiconConfigs={lexiconConfigs}
         loadLexiconEntry={loadLexiconEntry}
       />
     ));
@@ -204,6 +206,7 @@ DroppableAlignmentCard.propTypes = {
   targetLanguageFontClassName: PropTypes.string,
   showPopover: PropTypes.func.isRequired,
   getLexiconData: PropTypes.func.isRequired,
+  lexiconConfigs: PropTypes.object,
   loadLexiconEntry: PropTypes.func.isRequired,
 };
 

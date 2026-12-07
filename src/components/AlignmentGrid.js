@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 // constants
-import { getLexiconDataForLanguage } from '../utils/lexiconHelpers';
+import { getLexiconConfigsForLanguage, getLexiconDataForLanguage } from '../utils/lexiconHelpers';
 import { getFontClassName } from '../common/fontUtils';
 import * as types from './WordCard/Types';
 // components
@@ -45,6 +45,23 @@ class AlignmentGrid extends Component {
     return this._getLexiconData;
   }
 
+  /**
+   * lexiconConfigs for the lexicon popups: font, size and direction of the gateway language's lexicon text.
+   * Kept per language and direction so the cards don't get a new object on every render.
+   * @param {string} gatewayLanguageCode
+   * @param {string} gatewayLanguageDirection - 'ltr' or 'rtl'
+   * @returns {{ugl: object, uhl: object}}
+   */
+  getLexiconConfigs(gatewayLanguageCode, gatewayLanguageDirection) {
+    const key = `${gatewayLanguageCode}_${gatewayLanguageDirection}`;
+
+    if (!this._lexiconConfigs || this._lexiconConfigsKey !== key) {
+      this._lexiconConfigsKey = key;
+      this._lexiconConfigs = getLexiconConfigsForLanguage(gatewayLanguageCode, gatewayLanguageDirection);
+    }
+    return this._lexiconConfigs;
+  }
+
   render() {
     const {
       translate,
@@ -62,8 +79,10 @@ class AlignmentGrid extends Component {
       loadLexiconEntry,
       targetLanguageFont,
       gatewayLanguageCode,
+      gatewayLanguageDirection,
     } = this.props;
     const getLexiconData = this.getLexiconData(gatewayLanguageCode);
+    const lexiconConfigs = this.getLexiconConfigs(gatewayLanguageCode, gatewayLanguageDirection);
 
     if (!contextId) {
       return <div/>;
@@ -111,6 +130,7 @@ class AlignmentGrid extends Component {
                 isHebrew={isHebrew}
                 showPopover={showPopover}
                 getLexiconData={getLexiconData}
+                lexiconConfigs={lexiconConfigs}
                 loadLexiconEntry={loadLexiconEntry}
                 fontSize={fontSize}
                 targetLanguageFontClassName={targetLanguageFontClassName}
@@ -128,6 +148,7 @@ class AlignmentGrid extends Component {
                 onDrop={item => this.handleDrop(alignment.index, item)}
                 showPopover={showPopover}
                 getLexiconData={getLexiconData}
+                lexiconConfigs={lexiconConfigs}
                 loadLexiconEntry={loadLexiconEntry}
                 lexicons={lexicons}
                 isHebrew={isHebrew}
@@ -180,6 +201,7 @@ AlignmentGrid.propTypes = {
   loadLexiconEntry: PropTypes.func.isRequired,
   targetLanguageFont: PropTypes.string,
   gatewayLanguageCode: PropTypes.string,
+  gatewayLanguageDirection: PropTypes.string,
 };
 
 AlignmentGrid.defaultProps = {

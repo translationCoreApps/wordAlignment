@@ -1,7 +1,13 @@
 /* eslint-env jest */
 import path from 'path-extra';
 import fs from 'fs-extra';
-import { getLexiconData, getLexiconDataForLanguage } from '../lexiconHelpers';
+import {
+  clearLexiconConfigCache,
+  getLexiconConfigsForLanguage,
+  getLexiconData,
+  getLexiconDataForLanguage,
+  readLexiconConfig,
+} from '../lexiconHelpers';
 import { USER_RESOURCES_PATH } from '../../common/constants';
 jest.mock('fs-extra');
 
@@ -76,5 +82,99 @@ describe('getLexiconDataForLanguage()', () => {
 
   it('reads English when the gateway language is missing', () => {
     expect(getLexiconDataForLanguage(undefined)('ugl', '1')).toEqual({ ugl: { 1: EN_1 } });
+  });
+});
+
+const writeConfig = (languageId, lexiconId, version, config) => {
+  const configPath = path.join(USER_RESOURCES_PATH, languageId, 'lexicons', lexiconId, version, 'config.json');
+
+  if (typeof config === 'string') {
+    fs.outputFileSync(configPath, config);
+  } else {
+    fs.outputJsonSync(configPath, config);
+  }
+};
+
+describe('readLexiconConfig()', () => {
+  beforeEach(() => {
+    fs.__resetMockFS();
+    clearLexiconConfigCache();
+    writeEntry('es-419', 'ugl', 'v0.1_Door43-Catalog', '1', ES_1);
+  });
+
+  it('reads font and fontSize from config.json', () => {
+    writeConfig('es-419', 'ugl', 'v0.1_Door43-Catalog', { font: 'Scheherazade', fontSize: 120 });
+    expect(readLexiconConfig('es-419', 'ugl')).toEqual({ font: 'Scheherazade', fontSize: 120 });
+  });
+
+  it('ignores unknown keys', () => {
+    writeConfig('es-419', 'ugl', 'v0.1_Door43-Catalog', { font: 'Scheherazade', other: true });
+    expect(readLexiconConfig('es-419', 'ugl')).toEqual({ font: 'Scheherazade' });
+  });
+
+  it('returns {} when there is no config.json', () => {
+    expect(readLexiconConfig('es-419', 'ugl')).toEqual({});
+  });
+
+  it('returns {} when the language has no such lexicon', () => {
+    expect(readLexiconConfig('es-419', 'uhl')).toEqual({});
+    expect(readLexiconConfig('fr', 'ugl')).toEqual({});
+    expect(readLexiconConfig(undefined, 'ugl')).toEqual({});
+  });
+
+  it('returns {} and warns when config.json is not valid JSON', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    writeConfig('es-419', 'ugl', 'v0.1_Door43-Catalog', '{ not json');
+    expect(readLexiconConfig('es-419', 'ugl')).toEqual({});
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('reads config.json from the newest version', () => {
+    writeConfig('es-419', 'ugl', 'v0.1_Door43-Catalog', { font: 'Old' });
+    writeEntry('es-419', 'ugl', 'v0.2_Door43-Catalog', '1', ES_1);
+    writeConfig('es-419', 'ugl', 'v0.2_Door43-Catalog', { font: 'New' });
+    expect(readLexiconConfig('es-419', 'ugl')).toEqual({ font: 'New' });
+  });
+
+  it('reads config.json only once per lexicon version', () => {
+    writeConfig('es-419', 'ugl', 'v0.1_Door43-Catalog', { font: 'Scheherazade' });
+    fs.readJsonSync.mockClear(); // the fs mock's readJsonSync is a jest.fn that records every test's calls
+    readLexiconConfig('es-419', 'ugl');
+    readLexiconConfig('es-419', 'ugl');
+    const configReads = fs.readJsonSync.mock.calls.filter(([filePath]) => filePath.endsWith('config.json'));
+    expect(configReads).toHaveLength(1);
+  });
+});
+
+describe('getLexiconConfigsForLanguage()', () => {
+  beforeEach(() => {
+    fs.__resetMockFS();
+    clearLexiconConfigCache();
+    writeEntry('ar', 'ugl', 'v0.1_Door43-Catalog', '1', ES_1);
+    writeEntry('ar', 'uhl', 'v0.1_Door43-Catalog', '1', ES_1);
+  });
+
+  it('adds the direction to each lexicon\'s config', () => {
+    writeConfig('ar', 'ugl', 'v0.1_Door43-Catalog', { font: 'Scheherazade', fontSize: 120 });
+    expect(getLexiconConfigsForLanguage('ar', 'rtl')).toEqual({
+      ugl: {
+        font: 'Scheherazade', fontSize: 120, direction: 'rtl',
+      },
+      uhl: { direction: 'rtl' },
+    });
+  });
+
+  it('adds the direction when there is no lexicon at all', () => {
+    expect(getLexiconConfigsForLanguage('fr', 'ltr')).toEqual({
+      ugl: { direction: 'ltr' },
+      uhl: { direction: 'ltr' },
+    });
+  });
+
+  it('does not change the cached config', () => {
+    writeConfig('ar', 'ugl', 'v0.1_Door43-Catalog', { font: 'Scheherazade' });
+    getLexiconConfigsForLanguage('ar', 'rtl');
+    expect(readLexiconConfig('ar', 'ugl')).toEqual({ font: 'Scheherazade' });
   });
 });

@@ -104,7 +104,7 @@ class PrimaryToken extends Component {
    */
   _handleClick(e) {
     const {
-      translate, token, isHebrew, showPopover,
+      translate, token, isHebrew, showPopover, lexiconConfigs,
     } = this.props;
     const lexiconData = lexiconHelpers.lookupStrongsNumbers(token.strong, this.props.getLexiconData);
     const positionCoord = e.target;
@@ -114,7 +114,7 @@ class PrimaryToken extends Component {
     );
     const wordDetails = (
       <WordLexiconDetails lexiconData={lexiconData} wordObject={token} translate={translate}
-        isHebrew={isHebrew}/>
+        isHebrew={isHebrew} lexiconConfigs={lexiconConfigs}/>
     );
     showPopover(PopoverTitle, wordDetails, positionCoord);
   }
@@ -137,6 +137,7 @@ PrimaryToken.propTypes = {
   isHebrew: PropTypes.bool.isRequired,
   showPopover: PropTypes.func.isRequired,
   getLexiconData: PropTypes.func.isRequired,
+  lexiconConfigs: PropTypes.object, // font, size and direction of the gateway language's lexicon text
   loadLexiconEntry: PropTypes.func.isRequired,
 };
 

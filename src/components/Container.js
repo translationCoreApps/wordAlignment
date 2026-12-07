@@ -52,6 +52,7 @@ import * as GroupMenu from '../state/reducers/GroupMenu';
 import {
   getContextId,
   getGatewayLanguageCode,
+  getGatewayLanguageDirection,
   getSelectedTargetVerse,
   getSelectedSourceVerse,
   getSourceChapter,
@@ -922,6 +923,7 @@ export class Container extends Component {
                   loadLexiconEntry={loadLexiconEntry}
                   targetLanguageFont={targetLanguageFont}
                   gatewayLanguageCode={this.props.gatewayLanguageCode}
+                  gatewayLanguageDirection={this.props.gatewayLanguageDirection}
                 />
               ) : (
                 <MissingBibleError translate={translate}/>
@@ -991,6 +993,7 @@ Container.propTypes = {
   targetChapter: PropTypes.object,
   bookId: PropTypes.string.isRequired,
   gatewayLanguageCode: PropTypes.string.isRequired,
+  gatewayLanguageDirection: PropTypes.string,
 
   // dispatch props
   acceptTokenSuggestion: PropTypes.func.isRequired,
@@ -1121,12 +1124,14 @@ const mapStateToProps = (state, props) => {
   const normalizedSourceVerseText = sourceTokens.map(t => t.toString()).join(' ');
   const normalizedTargetVerseText = targetTokens.map(t => t.toString()).join(' ');
   const gatewayLanguageCode = getGatewayLanguageCode(props);
+  const gatewayLanguageDirection = getGatewayLanguageDirection(props);
 
   return {
     sourceChapter: getSourceChapter(state, props),
     targetChapter: getTargetChapter(state, props),
     contextId,
     gatewayLanguageCode,
+    gatewayLanguageDirection,
     hasRenderedSuggestions: getVerseHasRenderedSuggestions(state, chapter, verse),
     verseIsComplete: isFinished,
     verseIsAligned: getIsVerseAligned(state, chapter, verse),
