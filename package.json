@@ -1,6 +1,6 @@
 {
   "name": "wordAlignment",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A tool to align the translation with the original biblical languages in order to show how the translation communicates the meaning represented in the original. This data can be useful in creating other resources such as concordances and interlinear Bibles in the target language.",
   "title": "Word Alignment",
   "main": "index.js",
