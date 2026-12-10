@@ -52,6 +52,7 @@ import * as GroupMenu from '../state/reducers/GroupMenu';
 import {
   getContextId,
   getGatewayLanguageCode,
+  getGatewayLanguageDirection,
   getSelectedTargetVerse,
   getSelectedSourceVerse,
   getSourceChapter,
@@ -204,17 +205,17 @@ export class Container extends Component {
     this.updatePredictions = this.updatePredictions.bind(this);
     this.runMAP = this.runMAP.bind(this);
     this.initMAP = this.initMAP.bind(this);
-    this.getHasRenderedSuggestions = this.getHasRenderedSuggestions.bind(this)
+    this.getHasRenderedSuggestions = this.getHasRenderedSuggestions.bind(this);
     this.handleAlignTargetToken = this.handleAlignTargetToken.bind(this);
     this.handleUnalignTargetToken = this.handleUnalignTargetToken.bind(this);
     this.handleAlignPrimaryToken = this.handleAlignPrimaryToken.bind(this);
     this.handleRefreshSuggestions = this.handleRefreshSuggestions.bind(this);
     this.handleAcceptSuggestions = this.handleAcceptSuggestions.bind(this);
     this.handleRejectSuggestions = this.handleRejectSuggestions.bind(this);
-    this.handleClearAlignments =   this.handleClearAlignments.bind(this);
+    this.handleClearAlignments = this.handleClearAlignments.bind(this);
     this.handleRemoveSuggestion = this.handleRemoveSuggestion.bind(this);
     this.handleToggleComplete = this.handleToggleComplete.bind(this);
-    this.showExpandedScripturePane = this.showExpandedScripturePane.bind(this)
+    this.showExpandedScripturePane = this.showExpandedScripturePane.bind(this);
     this.enableAutoComplete = this.enableAutoComplete.bind(this);
     this.disableAutoComplete = this.disableAutoComplete.bind(this);
     this.handleAcceptTokenSuggestion = this.handleAcceptTokenSuggestion.bind(
@@ -921,6 +922,8 @@ export class Container extends Component {
                   showPopover={showPopover}
                   loadLexiconEntry={loadLexiconEntry}
                   targetLanguageFont={targetLanguageFont}
+                  gatewayLanguageCode={this.props.gatewayLanguageCode}
+                  gatewayLanguageDirection={this.props.gatewayLanguageDirection}
                 />
               ) : (
                 <MissingBibleError translate={translate}/>
@@ -990,6 +993,7 @@ Container.propTypes = {
   targetChapter: PropTypes.object,
   bookId: PropTypes.string.isRequired,
   gatewayLanguageCode: PropTypes.string.isRequired,
+  gatewayLanguageDirection: PropTypes.string,
 
   // dispatch props
   acceptTokenSuggestion: PropTypes.func.isRequired,
@@ -1120,12 +1124,14 @@ const mapStateToProps = (state, props) => {
   const normalizedSourceVerseText = sourceTokens.map(t => t.toString()).join(' ');
   const normalizedTargetVerseText = targetTokens.map(t => t.toString()).join(' ');
   const gatewayLanguageCode = getGatewayLanguageCode(props);
+  const gatewayLanguageDirection = getGatewayLanguageDirection(props);
 
   return {
     sourceChapter: getSourceChapter(state, props),
     targetChapter: getTargetChapter(state, props),
     contextId,
     gatewayLanguageCode,
+    gatewayLanguageDirection,
     hasRenderedSuggestions: getVerseHasRenderedSuggestions(state, chapter, verse),
     verseIsComplete: isFinished,
     verseIsAligned: getIsVerseAligned(state, chapter, verse),

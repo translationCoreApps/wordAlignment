@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { ScripturePane } from 'tc-ui-toolkit';
 import { getAvailableScripturePaneSelections } from '../utils/resourcesHelpers';
 import {
   getContextId,
+  getGatewayLanguageDirection,
   getSelections,
 } from '../state/selectors';
-import { getLexiconData } from '../utils/lexiconHelpers';
+import { getLexiconConfigsForLanguage, getLexiconDataForLanguage } from '../utils/lexiconHelpers';
 
 const ScripturePaneContainer = (props) => {
   const {
@@ -18,6 +19,7 @@ const ScripturePaneContainer = (props) => {
       makeSureBiblesLoadedForTool,
       resourcesReducer: { bibles },
       settingsReducer: { toolsSettings },
+      gatewayLanguageCode,
     },
     contextId,
     translate,
@@ -27,7 +29,14 @@ const ScripturePaneContainer = (props) => {
     complexScriptFonts,
     addObjectPropertyToManifest,
     autoOpenExpandedScripturePane,
+    gatewayLanguageDirection,
   } = props;
+  // lexicon popups use the gateway language's lexicon, falling back to English for each entry
+  const getLexiconData = useMemo(() => getLexiconDataForLanguage(gatewayLanguageCode), [gatewayLanguageCode]);
+  // font, size and direction for the gateway language's lexicon text in the lexicon popover
+  const lexiconConfigs = useMemo(
+    () => getLexiconConfigsForLanguage(gatewayLanguageCode, gatewayLanguageDirection),
+    [gatewayLanguageCode, gatewayLanguageDirection]);
 
   const currentPaneSettings = (toolsSettings && toolsSettings.ScripturePane)
     ? toolsSettings.ScripturePane.currentPaneSettings
@@ -54,6 +63,7 @@ const ScripturePaneContainer = (props) => {
         projectDetailsReducer={projectDetailsReducer}
         translate={translate}
         getLexiconData={getLexiconData}
+        lexiconConfigs={lexiconConfigs}
         selections={selections}
         setToolSettings={setToolSettings}
         handleModalOpen={handleModalOpen}
@@ -83,8 +93,10 @@ ScripturePaneContainer.propTypes = {
     showPopover: PropTypes.func.isRequired,
     setToolSettings: PropTypes.func.isRequired,
     makeSureBiblesLoadedForTool: PropTypes.func.isRequired,
+    gatewayLanguageCode: PropTypes.string,
   }).isRequired,
   autoOpenExpandedScripturePane: PropTypes.number, // expanded SP is opened if this changes value
+  gatewayLanguageDirection: PropTypes.string,
 };
 
 ScripturePaneContainer.defaultProps = { handleModalOpen: () => {} };
@@ -93,6 +105,7 @@ const mapStateToProps = (state, ownProps) => ({
   contextId: getContextId(state),
   selections: getSelections(state),
   addObjectPropertyToManifest: ownProps.tc.addObjectPropertyToManifest,
+  gatewayLanguageDirection: getGatewayLanguageDirection(ownProps),
 });
 
 export default connect( mapStateToProps )(ScripturePaneContainer);
